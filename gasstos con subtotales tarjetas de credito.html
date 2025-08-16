@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Gastos con Tarjetas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --card-1: #3498db;
+            --card-2: #2ecc71;
+            --card-3: #9b59b6;
+            --card-4: #e67e22;
+            --card-5: #e74c3c;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            background-attachment: fixed;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--dark);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--card-1), var(--card-2), var(--card-3), var(--card-4), var(--card-5));
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--dark);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-section {
+            height: fit-content;
+        }
+
+        h2 {
+            color: var(--dark);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+        }
+
+        h2 i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            background: rgba(52, 152, 219, 0.1);
+            padding: 10px;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), #2980b9);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, var(--secondary), #27ae60);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(to right, var(--danger), #c0392b);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(to right, var(--warning), #d35400);
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .consumo-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .consumo-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 8px;
+            height: 100%;
+            background: var(--card-color);
+        }
+
+        .consumo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .card-date {
+            color: var(--dark);
+            font-size: 0.95rem;
+            background: rgba(236, 240, 241, 0.7);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .card-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .card-detail {
+            text-align: center;
+            padding: 12px;
+            background: rgba(236, 240, 241, 0.5);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .card-detail:hover {
+            transform: scale(1.03);
+            background: rgba(236, 240, 241, 0.8);
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: var(--dark);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 15px;
+            background: var(--card-color);
+            color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .no-consumos, .no-summary {
+            text-align: center;
+            padding: 40px;
+            color: var(--dark);
+            font-size: 1.2rem;
+            background: rgba(236, 240, 241, 0.5);
+            border-radius: 10px;
+        }
+
+        .no-consumos i, .no-summary i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+            color: var(--dark);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .summary-section {
+            margin-top: 25px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .month-summary {
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .month-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .month-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .month-total {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--dark);
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card-summary {
+            background: rgba(236, 240, 241, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid var(--card-color);
+        }
+
+        .card-summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-summary-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+
+        .card-summary-total {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .cuotas-list {
+            margin-top: 15px;
+        }
+
+        .cuota-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .cuota-desc {
+            font-weight: 500;
+        }
+
+        .cuota-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-color-1 { --card-color: var(--card-1); }
+        .card-color-2 { --card-color: var(--card-2); }
+        .card-color-3 { --card-color: var(--card-3); }
+        .card-color-4 { --card-color: var(--card-4); }
+        .card-color-5 { --card-color: var(--card-5); }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: white;
+            margin-top: 40px;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .card-actions {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .card-details {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="pulse">
+            <h1><i class="fas fa-credit-card"></i> Gestor de Gastos con Tarjetas</h1>
+            <p class="subtitle">Administra tus consumos, controla tus cuotas y visualiza tus gastos mensuales por tarjeta</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="panel form-section">
+                <h2><i class="fas fa-plus-circle"></i> Nuevo Consumo</h2>
+                <form id="consumo-form">
+                    <div class="form-group">
+                        <label for="tarjeta"><i class="fas fa-credit-card"></i> Tarjeta:</label>
+                        <select id="tarjeta" required>
+                            <option value="">Seleccione una tarjeta</option>
+                            <option value="Visa Platinum">Visa Platinum</option>
+                            <option value="Mastercard Gold">Mastercard Gold</option>
+                            <option value="American Express">American Express</option>
+                            <option value="Naranja X">Naranja X</option>
+                            <option value="Cabal">Cabal</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fecha"><i class="far fa-calendar-alt"></i> Fecha de Compra:</label>
+                        <input type="date" id="fecha" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descripcion"><i class="fas fa-file-invoice"></i> Descripción:</label>
+                        <input type="text" id="descripcion" placeholder="Ej: Compra en supermercado" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="importe"><i class="fas fa-dollar-sign"></i> Importe ($):</label>
+                        <input type="number" id="importe" min="0.01" step="0.01" placeholder="0.00" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cuotas"><i class="fas fa-calculator"></i> Cuotas:</label>
+                        <input type="number" id="cuotas" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Guardar Consumo</button>
+                        <button type="button" id="btn-cancelar" class="btn-danger" style="display: none;"><i class="fas fa-times"></i> Cancelar</button>
+                    </div>
+                </form>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Gastado</div>
+                        <div class="stat-value" id="total-gastado">$0.00</div>
+                        <div class="stat-label">en todos los consumos</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-label">Próximo Pago</div>
+                        <div class="stat-value" id="proximo-pago">$0.00</div>
+                        <div class="stat-label">este mes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2><i class="fas fa-list"></i> Consumos Registrados</h2>
+                <div id="consumos-container">
+                    <div class="no-consumos">
+                        <i class="fas fa-receipt"></i>
+                        <p>No hay consumos registrados aún</p>
+                        <p class="stat-label">Agrega tu primer consumo usando el formulario</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel summary-section">
+                <h2><i class="fas fa-chart-pie"></i> Resumen Mensual</h2>
+                <div id="resumen-container">
+                    <div class="no-summary">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>No hay datos para mostrar</p>
+                        <p class="stat-label">Agrega consumos para ver el resumen mensual</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Gestor de Gastos con Tarjetas | Todos los derechos reservados</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales
+        let consumos = [];
+        let editIndex = -1;
+        const tarjetas = {
+            'Visa Platinum': { color: 'card-color-1' },
+            'Mastercard Gold': { color: 'card-color-2' },
+            'American Express': { color: 'card-color-3' },
+            'Naranja X': { color: 'card-color-4' },
+            'Cabal': { color: 'card-color-5' }
+        };
+        
+        // Referencias a elementos del DOM
+        const consumoForm = document.getElementById('consumo-form');
+        const tarjetaSelect = document.getElementById('tarjeta');
+        const fechaInput = document.getElementById('fecha');
+        const descripcionInput = document.getElementById('descripcion');
+        const importeInput = document.getElementById('importe');
+        const cuotasInput = document.getElementById('cuotas');
+        const btnCancelar = document.getElementById('btn-cancelar');
+        const consumosContainer = document.getElementById('consumos-container');
+        const resumenContainer = document.getElementById('resumen-container');
+        const totalGastadoEl = document.getElementById('total-gastado');
+        const proximoPagoEl = document.getElementById('proximo-pago');
+        
+        // Inicializar la aplicación
+        function initApp() {
+            // Establecer fecha actual como predeterminada
+            const today = new Date();
+            fechaInput.value = today.toISOString().split('T')[0];
+            
+            // Cargar datos guardados (si existen)
+            cargarDatos();
+            
+            // Renderizar datos
+            renderizarConsumos();
+            renderizarResumen();
+            actualizarEstadisticas();
+            
+            // Configurar event listeners
+            consumoForm.addEventListener('submit', manejarEnvioFormulario);
+            btnCancelar.addEventListener('click', cancelarEdicion);
+        }
+        
+        // Manejar envío del formulario
+        function manejarEnvioFormulario(e) {
+            e.preventDefault();
+            
+            // Obtener valores del formulario
+            const tarjeta = tarjetaSelect.value;
+            const fecha = fechaInput.value;
+            const descripcion = descripcionInput.value;
+            const importe = parseFloat(importeInput.value);
+            const cuotas = parseInt(cuotasInput.value);
+            
+            // Validar datos
+            if (!tarjeta || !fecha || !descripcion || isNaN(importe) || isNaN(cuotas)) {
+                alert('Por favor, complete todos los campos correctamente.');
+                return;
+            }
+            
+            // Crear objeto de consumo
+            const consumo = {
+                id: Date.now(),
+                tarjeta,
+                fecha,
+                descripcion,
+                importe,
+                cuotas,
+                fechaRegistro: new Date().toISOString()
+            };
+            
+            if (editIndex === -1) {
+                // Agregar nuevo consumo
+                consumos.push(consumo);
+            } else {
+                // Actualizar consumo existente
+                consumos[editIndex] = consumo;
+                editIndex = -1;
+                btnCancelar.style.display = 'none';
+            }
+            
+            // Guardar datos
+            guardarDatos();
+            
+            // Renderizar datos actualizados
+            renderizarConsumos();
+            renderizarResumen();
+            actualizarEstadisticas();
+            
+            // Limpiar formulario
+            consumoForm.reset();
+            fechaInput.value = new Date().toISOString().split('T')[0];
+            
+            // Mostrar notificación visual
+            mostrarNotificacion(editIndex === -1 ? 'Consumo agregado!' : 'Consumo actualizado!');
+        }
+        
+        // Mostrar notificación
+        function mostrarNotificacion(mensaje) {
+            const notificacion = document.createElement('div');
+            notificacion.textContent = mensaje;
+            notificacion.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: linear-gradient(to right, var(--secondary), #27ae60);
+                color: white;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                font-weight: 600;
+                animation: fadeIn 0.3s, fadeOut 0.3s 2.5s;
+            `;
+            document.body.appendChild(notificacion);
+            
+            setTimeout(() => {
+                document.body.removeChild(notificacion);
+            }, 3000);
+        }
+        
+        // Cancelar edición
+        function cancelarEdicion() {
+            editIndex = -1;
+            btnCancelar.style.display = 'none';
+            consumoForm.reset();
+            fechaInput.value = new Date().toISOString().split('T')[0];
+        }
+        
+        // Editar consumo
+        function editarConsumo(index) {
+            const consumo = consumos[index];
+            
+            // Llenar formulario con datos del consumo
+            tarjetaSelect.value = consumo.tarjeta;
+            fechaInput.value = consumo.fecha;
+            descripcionInput.value = consumo.descripcion;
+            importeInput.value = consumo.importe;
+            cuotasInput.value = consumo.cuotas;
+            
+            // Establecer modo edición
+            editIndex = index;
+            btnCancelar.style.display = 'block';
+            
+            // Scroll al formulario
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Eliminar consumo
+        function eliminarConsumo(index) {
+            if (confirm('¿Está seguro que desea eliminar este consumo?')) {
+                const consumoEliminado = consumos.splice(index, 1)[0];
+                guardarDatos();
+                renderizarConsumos();
+                renderizarResumen();
+                actualizarEstadisticas();
+                
+                // Mostrar notificación
+                mostrarNotificacion(`Consumo eliminado: ${consumoEliminado.descripcion}`);
+            }
+        }
+        
+        // Renderizar consumos
+        function renderizarConsumos() {
+            if (consumos.length === 0) {
+                consumosContainer.innerHTML = `
+                    <div class="no-consumos">
+                        <i class="fas fa-receipt"></i>
+                        <p>No hay consumos registrados aún</p>
+                        <p class="stat-label">Agrega tu primer consumo usando el formulario</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            consumosContainer.innerHTML = '';
+            
+            // Ordenar por fecha (más reciente primero)
+            consumos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            consumos.forEach((consumo, index) => {
+                const consumoEl = document.createElement('div');
+                consumoEl.className = `consumo-card ${tarjetas[consumo.tarjeta].color}`;
+                
+                const fechaObj = new Date(consumo.fecha);
+                const fechaFormateada = fechaObj.toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                
+                const montoCuota = consumo.importe / consumo.cuotas;
+                
+                consumoEl.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">${consumo.descripcion}</div>
+                        <div class="card-date">${fechaFormateada}</div>
+                    </div>
+                    <div class="card-details">
+                        <div class="card-detail">
+                            <div class="detail-label">Tarjeta</div>
+                            <div class="detail-value">${consumo.tarjeta}</div>
+                        </div>
+                        <div class="card-detail">
+                            <div class="detail-label">Importe</div>
+                            <div class="detail-value">$${consumo.importe.toFixed(2)}</div>
+                        </div>
+                        <div class="card-detail">
+                            <div class="detail-label">Cuotas</div>
+                            <div class="detail-value">${consumo.cuotas}</div>
+                        </div>
+                        <div class="card-detail">
+                            <div class="detail-label">Cuota mensual</div>
+                            <div class="detail-value">$${montoCuota.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <div class="card-tag">
+                        ${consumo.cuotas > 1 ? consumo.cuotas + ' cuotas de $' + montoCuota.toFixed(2) : 'Pago en 1 cuota'}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-warning" onclick="editarConsumo(${index})"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-danger" onclick="eliminarConsumo(${index})"><i class="fas fa-trash-alt"></i> Eliminar</button>
+                    </div>
+                `;
+                
+                consumosContainer.appendChild(consumoEl);
+            });
+        }
+        
+        // Renderizar resumen de pagos mensuales con subtotales por tarjeta
+        function renderizarResumen() {
+            if (consumos.length === 0) {
+                resumenContainer.innerHTML = `
+                    <div class="no-summary">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>No hay datos para mostrar</p>
+                        <p class="stat-label">Agrega consumos para ver el resumen mensual</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Calcular resumen de pagos por mes
+            const resumen = {};
+            
+            consumos.forEach(consumo => {
+                const fechaCompra = new Date(consumo.fecha);
+                const montoCuota = consumo.importe / consumo.cuotas;
+                
+                // Calcular los meses en los que se pagarán las cuotas
+                for (let i = 0; i < consumo.cuotas; i++) {
+                    const mesPago = new Date(fechaCompra);
+                    mesPago.setMonth(fechaCompra.getMonth() + i);
+                    
+                    const claveMes = `${mesPago.getFullYear()}-${(mesPago.getMonth() + 1).toString().padStart(2, '0')}`;
+                    const nombreMes = mesPago.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+                    const nombreMesCapitalizado = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
+                    
+                    if (!resumen[claveMes]) {
+                        resumen[claveMes] = {
+                            nombre: nombreMesCapitalizado,
+                            total: 0,
+                            tarjetas: {}
+                        };
+                    }
+                    
+                    // Inicializar la tarjeta si no existe
+                    if (!resumen[claveMes].tarjetas[consumo.tarjeta]) {
+                        resumen[claveMes].tarjetas[consumo.tarjeta] = {
+                            total: 0,
+                            cuotas: []
+                        };
+                    }
+                    
+                    // Agregar cuota
+                    resumen[claveMes].tarjetas[consumo.tarjeta].cuotas.push({
+                        descripcion: consumo.descripcion,
+                        monto: montoCuota,
+                        cuota: `${i + 1}/${consumo.cuotas}`
+                    });
+                    
+                    // Actualizar totales
+                    resumen[claveMes].tarjetas[consumo.tarjeta].total += montoCuota;
+                    resumen[claveMes].total += montoCuota;
+                }
+            });
+            
+            // Ordenar los meses cronológicamente
+            const mesesOrdenados = Object.keys(resumen).sort();
+            
+            // Generar HTML para el resumen
+            let html = '';
+            
+            mesesOrdenados.forEach(claveMes => {
+                const mesData = resumen[claveMes];
+                
+                html += `
+                    <div class="month-summary">
+                        <div class="month-header">
+                            <div class="month-title">${mesData.nombre}</div>
+                            <div class="month-total">$${mesData.total.toFixed(2)}</div>
+                        </div>
+                        <div class="cards-container">
+                `;
+                
+                for (const tarjeta in mesData.tarjetas) {
+                    const tarjetaData = mesData.tarjetas[tarjeta];
+                    const colorClass = tarjetas[tarjeta].color;
+                    
+                    html += `
+                        <div class="card-summary ${colorClass}">
+                            <div class="card-summary-header">
+                                <div class="card-summary-title">${tarjeta}</div>
+                                <div class="card-summary-total">$${tarjetaData.total.toFixed(2)}</div>
+                            </div>
+                            <div class="cuotas-list">
+                    `;
+                    
+                    tarjetaData.cuotas.forEach(cuota => {
+                        html += `
+                            <div class="cuota-item">
+                                <div class="cuota-desc">${cuota.descripcion} (Cuota ${cuota.cuota})</div>
+                                <div class="cuota-value">$${cuota.monto.toFixed(2)}</div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resumenContainer.innerHTML = html;
+        }
+        
+        // Actualizar estadísticas
+        function actualizarEstadisticas() {
+            // Calcular total gastado
+            const totalGastado = consumos.reduce((total, consumo) => total + consumo.importe, 0);
+            totalGastadoEl.textContent = `$${totalGastado.toFixed(2)}`;
+            
+            // Calcular próximo pago (este mes)
+            const hoy = new Date();
+            const mesActual = `${hoy.getFullYear()}-${(hoy.getMonth() + 1).toString().padStart(2, '0')}`;
+            let proximoPago = 0;
+            
+            consumos.forEach(consumo => {
+                const fechaCompra = new Date(consumo.fecha);
+                const montoCuota = consumo.importe / consumo.cuotas;
+                
+                for (let i = 0; i < consumo.cuotas; i++) {
+                    const mesPago = new Date(fechaCompra);
+                    mesPago.setMonth(fechaCompra.getMonth() + i);
+                    
+                    const claveMes = `${mesPago.getFullYear()}-${(mesPago.getMonth() + 1).toString().padStart(2, '0')}`;
+                    
+                    if (claveMes === mesActual) {
+                        proximoPago += montoCuota;
+                    }
+                }
+            });
+            
+            proximoPagoEl.textContent = `$${proximoPago.toFixed(2)}`;
+        }
+        
+        // Guardar datos en localStorage
+        function guardarDatos() {
+            localStorage.setItem('gestorGastosConsumos', JSON.stringify(consumos));
+        }
+        
+        // Cargar datos de localStorage
+        function cargarDatos() {
+            const datosGuardados = localStorage.getItem('gestorGastosConsumos');
+            if (datosGuardados) {
+                consumos = JSON.parse(datosGuardados);
+            }
+        }
+        
+        // Iniciar la aplicación cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // Exponer funciones al scope global para los event listeners
+        window.editarConsumo = editarConsumo;
+        window.eliminarConsumo = eliminarConsumo;
+    </script>
+</body>
+</html>
